@@ -5,7 +5,6 @@ Day01 :: [].{
 
   solve! = |input| {
     freqs = input
-      .trim()
       .split_on("\n")
       .map_try(U64.from_str)?
       .fold(Dict.empty(), |dict, x| {

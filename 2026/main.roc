@@ -25,7 +25,8 @@ main! = |args| {
 		Ok(s) => s.to_str_try()?
 		Err(_) => "input/${name}.txt"
 	}
-	input = Path.from_raw(Utf8(input_filename)).read_utf8!()?
+
+	input = Path.from_raw(Utf8(input_filename)).read_utf8!()?.trim()
 
 	match name {
 		"infi" => run!(input, Infi.solve!)
