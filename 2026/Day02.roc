@@ -10,9 +10,10 @@ Day02 :: [].{
 
   dist : Str -> U64
   dist = |prog| {
-    prog.to_utf8().fold((0.U64, 'r'), |(acc, curr), x| {
-      (acc + step_dist(curr, x), x)
-    }).0
+    prog.to_utf8().fold(
+      (0.U64, 'r'),
+      |(acc, curr), x| (acc + step_dist(curr, x), x)
+    ).0
   }
 
   expect dist("roygbv") == 11
@@ -26,13 +27,14 @@ Day02 :: [].{
     var $curr = 'r'
 
     # Greedy order of the waypoints
-    counts = "rvbgyo".to_utf8().map(|x| (x, prog.count_if(|y| y == x)))
+    counts = "rvbgyo"
+      .to_utf8()
+      .map(|x| (x, prog.count_if(|y| y == x)))
+      .drop_if(|(_,c)| c == 0)
 
     for (x, c) in counts {
-      if c != 0 {
-        $sum = $sum + step_dist($curr, x) + (c - 1) * 6
-        $curr = x
-      }
+      $sum = $sum + step_dist($curr, x) + (c - 1) * 6
+      $curr = x
     }
 
     $sum
