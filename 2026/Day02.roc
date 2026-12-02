@@ -1,50 +1,40 @@
 Day02 :: [].{
+  waypoints = "roygbv".to_utf8()
+
   step_dist = |curr, next| {
-    lut = Dict.from_list(
-      "roygbv"
-        .to_utf8()
-        .map_with_index(|x, i| (x, i)))
+    a = waypoints.find_first_index(|x| x == curr)?
+    b = waypoints.find_first_index(|x| x == next)?
 
-    a = lut.get(curr)?
-    b = lut.get(next)?
-
-    if b > a { Ok(b - a) } else { Ok(b + 6 - a) }
+    Ok((b + 5 - a) % 6 + 1)
   }
 
   dist : Str -> Try(U64, _)
   dist = |prog| {
-    Ok(prog.to_utf8().fold_try((0.U64, 'r'), |(acc, curr), x| {
+    prog.to_utf8().fold_try((0.U64, 'r'), |(acc, curr), x| {
       Ok((acc + step_dist(curr, x)?, x))
-    })?.0)
+    }).map_ok(|x| x.0)
   }
 
   expect dist("roygbv")? == 11
   expect dist("vbgyor")? == 30
   expect dist("vvvvvv")? == 35
 
-  furthest = |prog| {
-    freqs = prog
-      .iter_utf8()
-      .fold(Dict.from_iter("roygbv".iter_utf8().map(|x| (x, 0.U64))), |dict, x| {
-        dict.update(x, |y| match y {
-          Err(Missing) => crash "unreachable"
-          Ok(count) => Ok(count + 1)
-        })
-      })
+  furthest = |input| {
+    prog = input.to_utf8()
 
-    var $s = 0
+    var $sum = 0
     var $curr = 'r'
 
     for x in "rvbgyo".iter_utf8() {
-      c = freqs.get(x)?
+      c = prog.count_if(|y| y == x)
 
       if c != 0 {
-        $s = $s + step_dist($curr, x)? + (c - 1) * 6
+        $sum = $sum + step_dist($curr, x)? + (c - 1) * 6
         $curr = x
       }
     }
 
-    Ok($s)
+    Ok($sum)
   }
   
   expect furthest("vrvbvg")? == 33
