@@ -5,16 +5,10 @@ Day03 :: [].{
       tiles = s.split_on("\n").map(Str.to_utf8)
 
       height = tiles.len()
-      if height <= 0 {
-        return Err(GridMustHaveAtLeastOneRow)
-      }
+      width = (tiles.first() ?? crash "unreachable").len()
 
-      width = (tiles.get(0) ?? crash "unreachable").len()
-
-      for row in tiles {
-        if row.len() != width {
-          return Err(RowsMustBeEqualLength)
-        }
+      if !tiles.all(|row| row.len() == width) {
+        return Err(RowsMustBeEqualLength)
       }
 
       Ok({ tiles, width, height })
@@ -26,25 +20,6 @@ Day03 :: [].{
     }
   }
 
-  scan : Grid -> Try(U64, _)
-  scan = |grid| {
-    size = grid.width
-
-    var $sum = 0
-
-    for n in 1..<size {
-      for y in 0..<(size - n) {
-        for x in 0..<(size - n) {
-          if grid.at(x,y)? == '#' and grid.at(x+n,y)? == '#' and grid.at(x,y+n)? == '#' and grid.at(x+n,y+n)? == '#' {
-            $sum = $sum + 1
-          }
-        }
-      }
-    }
-
-    Ok($sum)
-  }
-
   expect {
     grid = Grid.from_str(
       \\#####
@@ -54,7 +29,7 @@ Day03 :: [].{
       \\#####
     )?
 
-    scan(grid)? == 30
+    scan(grid, WithoutRotation) == 30
   }
 
   expect {
@@ -66,20 +41,23 @@ Day03 :: [].{
       \\#.#.#
     )?
 
-    scan(grid)? == 5
+    scan(grid, WithoutRotation) == 5
   }
 
-  scan_rotated = |grid| {
+  scan : Grid, [WithoutRotation, WithRotation] -> U64
+  scan = |grid, rot| {
     size = grid.width
+
+    is_tree = |x,y| (grid.at(x,y) ?? '.') == '#'
 
     var $sum = 0
 
     for n in 1..<size {
-      for s in 0..<n {
+      for s in 0..<(if (rot == WithRotation) n else 1) {
         t = n - s
         for y in 0..<(size - n) {
           for x in t..<(size - s) {
-            if grid.at(x,y)? == '#' and grid.at(x+s,y+t)? == '#' and grid.at(x-t,y+s)? == '#' and grid.at(x+s-t,y+s+t)? == '#' {
+            if is_tree(x,y) and is_tree(x+s,y+t) and is_tree(x-t,y+s) and is_tree(x+s-t,y+s+t) {
               $sum = $sum + 1
             }
           }
@@ -87,7 +65,7 @@ Day03 :: [].{
       }
     }
 
-    Ok($sum)
+    $sum
   }
 
   expect {
@@ -99,7 +77,7 @@ Day03 :: [].{
       \\.##.#
     )?
 
-    scan_rotated(grid)? == 5
+    scan(grid, WithRotation) == 5
   }
 
   expect {
@@ -113,7 +91,7 @@ Day03 :: [].{
       \\#######
     )?
 
-    scan_rotated(grid)? == 196
+    scan(grid, WithRotation) == 196
   }
 
   solve! = |input| {
@@ -122,8 +100,8 @@ Day03 :: [].{
     expect forest.width == forest.height
 
     Ok((
-      scan(forest),
-      scan_rotated(forest),
+      Ok(scan(forest, WithoutRotation)),
+      Ok(scan(forest, WithRotation)),
     ))
   }
 }
