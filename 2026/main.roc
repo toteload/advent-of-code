@@ -20,36 +20,36 @@ import Day12
 
 ## Usage: roc App.roc day01 (input_filename)
 main! = |args| {
-	name = args.first().map_ok(OsStr.display) ? |_| MissingDayName
-	input_filename = match args.get(1) {
-		Ok(s) => s.to_str_try()?
-		Err(_) => "input/${name}.txt"
-	}
+  name = args.first().map_ok(OsStr.display) ? |_| MissingDayName
+  input_filename = match args.get(1) {
+    Ok(s) => s.to_str_try()?
+    Err(_) => "input/${name}.txt"
+  }
 
-	input = Path.from_raw(Utf8(input_filename)).read_utf8!()?.trim()
+  input = Path.from_raw(Utf8(input_filename)).read_utf8!()?.trim()
 
-	match name {
-		"infi" => run!(input, Infi.solve!)
-		"day01" => run!(input, Day01.solve!)
-		"day02" => run!(input, Day02.solve!)
-		"day03" => run!(input, Day03.solve!)
-		"day04" => run!(input, Day04.solve!)
-		"day05" => run!(input, Day05.solve!)
-		"day06" => run!(input, Day06.solve!)
-		"day07" => run!(input, Day07.solve!)
-		"day08" => run!(input, Day08.solve!)
-		"day09" => run!(input, Day09.solve!)
-		"day10" => run!(input, Day10.solve!)
-		"day11" => run!(input, Day11.solve!)
-		"day12" => run!(input, Day12.solve!)
-		_ => Err(UnknownDay(name))
-	}
+  match name {
+    "infi" => run!(input, Infi.solve!)
+    "day01" => run!(input, Day01.solve!)
+    "day02" => run!(input, Day02.solve!)
+    "day03" => run!(input, Day03.solve!)
+    "day04" => run!(input, Day04.solve!)
+    "day05" => run!(input, Day05.solve!)
+    "day06" => run!(input, Day06.solve!)
+    "day07" => run!(input, Day07.solve!)
+    "day08" => run!(input, Day08.solve!)
+    "day09" => run!(input, Day09.solve!)
+    "day10" => run!(input, Day10.solve!)
+    "day11" => run!(input, Day11.solve!)
+    "day12" => run!(input, Day12.solve!)
+    _ => Err(UnknownDay(name))
+  }
 }
 
 run! : Str, (Str => Try((Try(a, _), Try(a, _)), _)) => Try({}, _) where [a.to_str : a -> Str]
 run! = |input, solve!| {
-	answers = solve!(input) ? SolveErr
-	Stdout.line!("Part one: ${(answers.0 ? SolvePartOneErr).to_str()}")?
-	Stdout.line!("Part two: ${(answers.1 ? SolvePartTwoErr).to_str()}")?
-	Ok({})
+  answers = solve!(input) ? SolveErr
+  Stdout.line!("Part one: ${(answers.0 ? SolvePartOneErr).to_str()}")?
+  Stdout.line!("Part two: ${(answers.1 ? SolvePartTwoErr).to_str()}")?
+  Ok({})
 }
