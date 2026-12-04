@@ -1,6 +1,6 @@
 Day04 :: [].{
-  shortest_sequence : Str -> U64
-  shortest_sequence = |line| {
+  shortest_sequence : List(U8) -> U64
+  shortest_sequence = |barcode| {
     to_key : U8 -> U8
     to_key = |c| {
       match c {
@@ -14,8 +14,6 @@ Day04 :: [].{
         _ => crash "unreachable"
       }
     }
-
-    barcode = line.to_utf8()
 
     for n in 1..<barcode.len() {
       xs = barcode
@@ -41,7 +39,7 @@ Day04 :: [].{
   part_one = |input| {
     input
       .split_on("\n")
-      .map(shortest_sequence)
+      .map(|line| shortest_sequence(line.to_utf8()))
       .sum()
   }
 
@@ -58,7 +56,27 @@ Day04 :: [].{
   }
 
   part_two = |input| {
-    input.split_on("\n").fold("", Str.concat) |> shortest_sequence
+    input.to_utf8().drop_if(|c| c == '\n') |> shortest_sequence
+  }
+
+  expect {
+    input =
+      \\rro??
+      \\?g
+      \\?g???
+      \\??r?????
+      \\??g?
+      \\??
+      \\yy?v?o
+      \\???v
+      \\b?g??
+      \\?y??v?or
+      \\????r?o
+      \\??
+      \\?????
+      \\?r??v?r
+
+    part_two(input) == 16
   }
 
   solve! = |input| {
