@@ -46,7 +46,7 @@ main! = |args| {
   }
 }
 
-run! : Str, (Str => Try((Try(a, _), Try(a, _)), _)) => Try({}, _) where [a.to_str : a -> Str]
+run! : Str, (Str => Try((Try(a, _), Try(b, _)), _)) => Try({}, _) where [a.to_str : a -> Str, b.to_str : b -> Str]
 run! = |input, solve!| {
   answers = solve!(input) ? SolveErr
   Stdout.line!("Part one: ${(answers.0 ? SolvePartOneErr).to_str()}")?
