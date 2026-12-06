@@ -11,6 +11,8 @@ Day06 :: [].{
     }
   }
 
+  Graph : Dict(U64,Set(U64))
+
   get_single : List(a) -> a
   get_single = |xs| {
     match xs {
@@ -19,7 +21,7 @@ Day06 :: [].{
     }
   }
 
-  parse : Str -> Dict(U64, Set(U64))
+  parse : Str -> Graph
   parse = |input| {
     lights = input.split_on("\n").map(parse_line)
 
@@ -34,7 +36,7 @@ Day06 :: [].{
     $res
   }
 
-  find_center_id : Dict(U64, Set(U64)) -> U64
+  find_center_id : Graph -> U64
   find_center_id = |lights| {
     var $rest = lights
 
@@ -61,7 +63,7 @@ Day06 :: [].{
     input |> parse |> find_center_id == 6
   }
 
-  find_distance_between : Dict(U64, Set(U64)),U64,U64 -> I64
+  find_distance_between : Graph, U64, U64 -> I64
   find_distance_between = |m,a,b| {
     var $seen = Set.single(a)
     var $frontier = Set.single(a)
@@ -102,9 +104,9 @@ Day06 :: [].{
   }
 
   # triangulate can return a single point or a list of points that all lie on one line
-  triangulate : Dict(U64,Set(U64)), List((U64,(I64,I64))), U64 -> List((I64,I64))
-  triangulate = |m,pts,target| {
-    cs = pts.map(|(id,p)| diamond(p, find_distance_between(m,id,target)))
+  triangulate : Graph, List((U64,(I64,I64))), U64 -> List((I64,I64))
+  triangulate = |g,pts,target| {
+    cs = pts.map(|(id,p)| diamond(p, find_distance_between(g,id,target)))
 
     match cs {
       [x, .. as rest] => rest.fold(x, |acc, a| acc.intersection(a)).to_list()
@@ -112,8 +114,8 @@ Day06 :: [].{
     }
   }
 
-  find_corners : Dict(U64,Set(U64)) -> List(U64)
-  find_corners = |m| m.keep_if(|(_,v)| v.len() == 2).keys()
+  find_corners : Graph -> List(U64)
+  find_corners = |g| g.keep_if(|(_,v)| v.len() == 2).keys()
 
   isqrt : I64 -> Try(I64,_)
   isqrt = |x| {
@@ -127,12 +129,12 @@ Day06 :: [].{
     Ok($y)
   }
 
-  position_target : Dict(U64,Set(U64)), List((U64,(I64,I64))), U64 -> (I64,I64)
-  position_target = |m,pts,target| {
-    size = (isqrt(m.keys().len().to_i64_try() ?? crash "") ?? crash "").to_i64_try() ?? crash "whatever"
+  position_target : Graph, List((U64,(I64,I64))), U64 -> (I64,I64)
+  position_target = |g,pts,target| {
+    size = (isqrt(g.keys().len().to_i64_try() ?? crash "") ?? crash "").to_i64_try() ?? crash "whatever"
 
-    corners_position_candidates = find_corners(m).map(|id| (id, triangulate(m, pts, id)))
-    center_position_candidates = triangulate(m, pts, find_center_id(m))
+    corners_position_candidates = find_corners(g).map(|id| (id, triangulate(g, pts, id)))
+    center_position_candidates = triangulate(g, pts, find_center_id(g))
 
     center = center_position_candidates
       .keep_if(|p| {
@@ -159,7 +161,7 @@ Day06 :: [].{
       (id, c)
     })
 
-    triangulate(m,corners,target) |> get_single
+    triangulate(g,corners,target) |> get_single
   }
 
   expect {
@@ -172,17 +174,16 @@ Day06 :: [].{
       \\3-1
       \\8-3
 
-    m = parse(input)
-
-    position_target(m, [(1,(11,20)),(2,(10,22)),(3,(12,20))], 7) == (12,22)
+    g = parse(input)
+    position_target(g, [(1,(11,20)),(2,(10,22)),(3,(12,20))], 7) == (12,22)
   }
 
   solve! = |input| {
+    graph = parse(input)
     Ok((
-      Ok(input |> parse |> find_center_id),
-      Ok(input
-        |> parse
-        |> (|m| position_target(m, [(1,(47,30)),(2,(29,59)),(3,(56,35))], 2026))
+      Ok(graph |> find_center_id),
+      Ok(graph
+        |> (|g| position_target(g, [(1,(47,30)),(2,(29,59)),(3,(56,35))], 2026))
         |> (|(x,y)| "${x.to_str()},${y.to_str()}")),
     ))
   }
