@@ -8,33 +8,63 @@ Day08 :: [].{
     _ => crash "bad input"
   }
 
-  part_one : _ -> Str
-  part_one = |{seed, start, len}| {
-    var $acc = seed.to_utf8()
-    var $i = 0.U64
-
-    while $acc.len() < start + len {
-      $acc = $acc.concat($acc.sublist({start: $i, len: $i+1}).rev())
-      $i = $i + 1
+  solve_quadratic : F64,F64,F64 -> [NoSolution, Solutions(F64,F64)]
+  solve_quadratic = |a,b,c| {
+    d = b*b - 4*a*c
+    if d < 0.0 {
+      return NoSolution
     }
 
-    ($acc.sublist({start: start-1, len}) |> Str.from_utf8) ?? crash "unreachable"
+    Solutions((-b+d.sqrt())/2*a, (-b-d.sqrt())/2*a)
   }
 
-  expect {
-    input =
-      \\Seed: abcde
-      \\Password start: 60
-      \\Password length: 8
+  trace : U64, U64 -> U64
+  trace = |n,m| {
+    if n < m {
+      return n
+    }
 
-    input |> parse |> part_one == "dceacbed"
+    p = match solve_quadratic(1,1,-2*(n-m).to_f64()) {
+      NoSolution     => crash "unreachable"
+      Solutions(x,y) => x.max(y)
+    }
+
+    q = {
+      x = p.floor_to_u64_try() ?? crash "wut"
+      x + (((x+1)*(x+2))/2) - (n-m) - 1
+    }
+
+    trace(q,m)
   }
+
+  find_password = |{seed, start, len}| {
+    s = seed.to_utf8()
+
+    (0..<len)
+      .iter()
+      .map(|i| {
+        j = trace(start+i-1, s.len())
+        s.get(j) ?? crash "unreachable"
+      })
+      |> List.from_iter
+      |> Str.from_utf8 ?? crash "unreachable"
+  }
+
+  start_later = |{seed, start, len}| {seed, start: start + 100000000000000, len}
+
+  example_input =
+    \\Seed: abcde
+    \\Password start: 60
+    \\Password length: 8
+
+  expect example_input |> parse                |> find_password == "dceacbed"
+  expect example_input |> parse |> start_later |> find_password == "edebcaac"
 
   solve! = |input| {
     init = parse(input)
     Ok((
-      Ok(part_one(init)),
-      Err(NotImplemented),
+      Ok(init                |> find_password),
+      Ok(init |> start_later |> find_password),
     ))
   }
 }
