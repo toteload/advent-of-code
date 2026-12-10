@@ -46,10 +46,15 @@ main! = |args| {
   }
 }
 
+answer_to_str = |ans| match ans {
+  Ok(y)  => y.to_str()
+  Err(e) => "Err(${Str.inspect(e)})"
+}
+
 run! : Str, (Str => Try((Try(a, _), Try(b, _)), _)) => Try({}, _) where [a.to_str : a -> Str, b.to_str : b -> Str]
 run! = |input, solve!| {
   answers = solve!(input) ? SolveErr
-  Stdout.line!("Part one: ${(answers.0 ? SolvePartOneErr).to_str()}")?
-  Stdout.line!("Part two: ${(answers.1 ? SolvePartTwoErr).to_str()}")?
+  Stdout.line!("Part one: ${answer_to_str(answers.0)}")?
+  Stdout.line!("Part two: ${answer_to_str(answers.1)}")?
   Ok({})
 }
